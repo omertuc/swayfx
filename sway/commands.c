@@ -153,6 +153,7 @@ static const struct cmd_handler command_handlers[] = {
 	{ "nop", cmd_nop },
 	{ "opacity", cmd_opacity },
 	{ "reload", cmd_reload },
+	{ "reload_fonts", cmd_reload_fonts },
 	{ "rename", cmd_rename },
 	{ "resize", cmd_resize },
 	{ "scratchpad", cmd_scratchpad },

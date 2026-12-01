@@ -303,6 +303,11 @@ set|plus|minus|toggle <amount>
 	located at path specified by the command line arguments when started,
 	otherwise according to the priority stated in *sway*(1).
 
+*reload_fonts*
+	Rescans fontconfig and redraws title bars, so fonts installed or replaced
+	since sway started are used without restarting it. Nothing in the config
+	file is re-applied.
+
 *rename* workspace [<old_name>] to <new_name>
 	Rename either <old_name> or the focused workspace to the <new_name>
 

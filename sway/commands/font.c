@@ -3,7 +3,36 @@
 #include "sway/config.h"
 #include "log.h"
 #include "stringop.h"
+#include <fontconfig/fontconfig.h>
 #include <pango/pangocairo.h>
+#include <pango/pangofc-fontmap.h>
+#include "sway/tree/arrange.h"
+#include "sway/tree/container.h"
+#include "sway/tree/root.h"
+
+static void title_bar_update_iterator(struct sway_container *con, void *data) {
+	container_update_title_bar(con);
+}
+
+// Pick up fonts installed or replaced since startup: rescan fontconfig and
+// drop pango's cached fonts, then redraw every title bar with them.
+struct cmd_results *cmd_reload_fonts(int argc, char **argv) {
+	struct cmd_results *error = NULL;
+	if ((error = checkarg(argc, "reload_fonts", EXPECTED_EQUAL_TO, 0))) {
+		return error;
+	}
+	if (!FcInitReinitialize()) {
+		return cmd_results_new(CMD_FAILURE, "Failed to reinitialize fontconfig");
+	}
+	PangoFontMap *font_map = pango_cairo_font_map_get_default();
+	if (PANGO_IS_FC_FONT_MAP(font_map)) {
+		pango_fc_font_map_config_changed(PANGO_FC_FONT_MAP(font_map));
+	}
+	config_update_font_height();
+	root_for_each_container(title_bar_update_iterator, NULL);
+	arrange_root();
+	return cmd_results_new(CMD_SUCCESS, NULL);
+}
 
 struct cmd_results *cmd_font(int argc, char **argv) {
 	struct cmd_results *error = NULL;
